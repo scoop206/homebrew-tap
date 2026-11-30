@@ -1,0 +1,9 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    # A just-published release may still be pulled; wait before proposing it.
+    cooldown:
+      default-days: 7

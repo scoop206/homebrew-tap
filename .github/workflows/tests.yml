@@ -1,0 +1,108 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    # Weekly: a new brew or neovim can break an unchanged formula.
+    - cron: "17 14 * * 1"
+
+permissions: {}
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash -euo pipefail {0}
+
+jobs:
+  formula:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      TAP: scoop206/tap
+      FORMULA: scoop206/tap/frame
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_AUTOREMOVE: 1
+      HOMEBREW_NO_ANALYTICS: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+      HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+    steps:
+      # Checks this repo out as the tap scoop206/tap.
+      - uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
+
+      - name: Style
+        run: brew style "$TAP"
+
+      - name: Audit
+        run: brew audit --strict --online --formula "$FORMULA"
+
+      # setup-homebrew trusts the whole tap. Users don't: naming the formula in
+      # full has to be enough.
+      - name: Drop the tap-wide trust
+        run: brew untrust "$TAP"
+
+      # Runner images come with some formulae: start without these two, so that
+      # the checks below mean something.
+      - name: Make sure the runner has no Neovim or fzf
+        run: |
+          for name in neovim fzf; do
+            if brew list --formula "$name" >/dev/null 2>&1; then
+              brew uninstall --ignore-dependencies --formula "$name"
+            fi
+          done
+
+      # ── as a user gets it: without Neovim ──
+      - name: Install the dependencies
+        run: brew install --only-dependencies --formula "$FORMULA"
+
+      - name: Record the prefix
+        run: scripts/prefix-snapshot.sh > "$RUNNER_TEMP/prefix.before"
+
+      - name: Install
+        run: brew install --build-from-source --formula "$FORMULA"
+
+      - name: Neovim and fzf were not installed, and frame asks for nvim
+        run: scripts/no-nvim-test.sh
+
+      - name: Uninstall
+        run: brew uninstall --formula "$FORMULA"
+
+      - name: Nothing is left in the prefix
+        run: |
+          scripts/prefix-snapshot.sh > "$RUNNER_TEMP/prefix.after"
+          diff -u "$RUNNER_TEMP/prefix.before" "$RUNNER_TEMP/prefix.after"
+
+      # ── with a Neovim: brew test, then an upgrade under a running frame ──
+      - name: Install Neovim
+        run: brew install --formula neovim
+
+      - name: Record the prefix again
+        run: scripts/prefix-snapshot.sh > "$RUNNER_TEMP/prefix.before"
+
+      - name: Reinstall
+        run: brew install --build-from-source --formula "$FORMULA"
+
+      - name: Test
+        run: brew test --formula "$FORMULA"
+
+      - name: Upgrade under a running frame
+        run: NVIM_BIN="$(brew --prefix neovim)/bin/nvim" scripts/upgrade-test.sh
+
+      - name: Uninstall again
+        run: brew uninstall --formula "$FORMULA"
+
+      - name: Nothing is left in the prefix again
+        run: |
+          scripts/prefix-snapshot.sh > "$RUNNER_TEMP/prefix.after"
+          diff -u "$RUNNER_TEMP/prefix.before" "$RUNNER_TEMP/prefix.after"
