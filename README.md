@@ -14,7 +14,7 @@ and naming this one in full trusts it alone, not the rest of the tap.
 
 frame also needs two things on your `PATH` that this doesn't install:
 
-- **Neovim** (`nvim`). Use your own. If you have none: `brew install neovim`
+- **Neovim** 0.10 or newer (`nvim`). Use your own. If you have none: `brew install neovim`
 - **[Claude Code](https://claude.com/claude-code)** (`claude`)
 
 Optional: fzf for the session picker, Docker for `frame services`, and on macOS
