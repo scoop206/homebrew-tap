@@ -97,7 +97,7 @@ jobs:
         run: brew install --build-from-source --formula "$FORMULA"
 
       - name: Test
-        run: brew test --formula "$FORMULA"
+        run: brew test "$FORMULA"
 
       - name: Upgrade under a running frame
         run: NVIM_BIN="$(brew --prefix neovim)/bin/nvim" scripts/upgrade-test.sh
