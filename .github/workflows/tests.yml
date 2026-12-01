@@ -40,9 +40,6 @@ jobs:
     steps:
       # Checks this repo out as the tap scoop206/tap.
       - uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # 2026.11.30.1
-        with:
-          # The checkout needs it while this repo is private.
-          token: ${{ github.token }}
 
       - name: Style
         run: brew style "$TAP"
