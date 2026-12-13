@@ -10,14 +10,15 @@
 # Downloads the source archive, checks that it is frame, writes the url and
 # sha256, and shows the diff. The formula is only changed after you confirm.
 # Commits and pushes nothing.
-# shellcheck disable=SC2310,SC2312
+# shellcheck disable=SC2310,SC2311,SC2312
 set -euo pipefail
 
 repo="scoop206/frame"
 formula="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/Formula/frame.rb"
 usage="usage: bump-formula.sh [--commit SHA] X.Y.Z"
 
-die() {
+die()
+{
   echo "bump-formula.sh: $*" >&2
   exit 1
 }

@@ -1,7 +1,7 @@
 #!/bin/bash
 # prefix-snapshot.sh: list what is installed in brew's prefix, so that CI can
 # compare before an install and after the uninstall.
-# shellcheck disable=SC2310,SC2312
+# shellcheck disable=SC2310,SC2311,SC2312
 set -euo pipefail
 
 prefix="$(brew --prefix)"

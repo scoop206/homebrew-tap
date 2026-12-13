@@ -11,7 +11,8 @@ prefix="$(brew --prefix)"
 work="$(mktemp -d /tmp/frame-nonvim.XXXXXX)"
 trap 'rm -rf "${work}"' EXIT
 
-fail() {
+fail()
+{
   echo "FAIL: $*" >&2
   exit 1
 }
