@@ -1,8 +1,8 @@
 class Frame < Formula
   desc "Worktree workspaces for Claude Code, run inside Neovim"
   homepage "https://github.com/scoop206/frame"
-  url "https://github.com/scoop206/frame/archive/refs/tags/v0.2.0.tar.gz"
-  sha256 "f8174388c8ec7a91d77554abc792b6c2006a3bea27f933b9a6e1f4459b24c674"
+  url "https://github.com/scoop206/frame/archive/refs/tags/v0.3.0.tar.gz"
+  sha256 "a5e9bcb2972c8ad82ebbda95fd6d4bb4d5ea7b294403c7f0ff626fa2bde59520"
   license "MIT"
 
   livecheck do
