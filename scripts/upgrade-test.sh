@@ -6,7 +6,7 @@
 # to be the path of an nvim, which the formula doesn't provide. The "new"
 # version is the installed one's own source, repacked as 99.0.0 with a marker.
 # Single-quoted $ is for vim and sh to expand.
-# shellcheck disable=SC2016,SC2310,SC2312
+# shellcheck disable=SC2016,SC2310,SC2311,SC2312
 set -euo pipefail
 
 if [[ "${CI:-}" != "true" ]]
@@ -30,7 +30,8 @@ formula_file="${tap_dir}/Formula/frame.rb"
 work="$(mktemp -d /tmp/frame-up.XXXXXX)"
 socket="${work}/run/shell-jam.nvim"
 
-cleanup() {
+cleanup()
+{
   if [[ -S "${socket}" ]]
   then
     "${nvim}" --headless --server "${socket}" --remote-expr 'execute("qa!")' &>/dev/null || true
@@ -43,7 +44,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-check() {
+check()
+{
   # check WHAT EXPECTED ACTUAL
   if [[ "$2" != "$3" ]]
   then
@@ -53,7 +55,8 @@ check() {
   echo "ok: $1 ($3)"
 }
 
-rpc() {
+rpc()
+{
   "${nvim}" --headless --server "${socket}" --remote-expr "$1" 2>&1
 }
 
@@ -71,7 +74,8 @@ printf '#!/bin/sh\n[ "$1" = --remote-ui ] && exit 0\nexec "%s" "$@"\n' "${nvim}"
 chmod +x "${work}/stubs/claude" "${work}/stubs/nvim"
 
 # frame's own environment: brew keeps the real HOME
-frame() {
+frame()
+{
   (
     cd "${work}/w"
     unset XDG_CONFIG_HOME XDG_DATA_HOME XDG_STATE_HOME XDG_CACHE_HOME XDG_RUNTIME_DIR

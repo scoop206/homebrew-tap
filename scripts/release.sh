@@ -8,13 +8,14 @@
 # bump-formula.sh. Never moves or replaces a tag or a release. Nothing is
 # created until you type the version at the prompt; there is no way around it.
 # --check runs the checks only.
-# shellcheck disable=SC2310,SC2312
+# shellcheck disable=SC2310,SC2311,SC2312
 set -euo pipefail
 
 repo="scoop206/frame"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-die() {
+die()
+{
   echo "release.sh: $*" >&2
   exit 1
 }
